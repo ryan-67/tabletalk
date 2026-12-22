@@ -52,7 +52,13 @@ function readBody(req) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url || "/", `http://${host}`);
+  let url;
+  try {
+    url = new URL(req.url || "/", `http://${host}`);
+  } catch {
+    send(res, 400, "Bad request");
+    return;
+  }
   if (url.pathname === "/api/status" && req.method === "GET") {
     send(res, 200, JSON.stringify(llmStatus()), { "content-type": "application/json; charset=utf-8" });
     return;

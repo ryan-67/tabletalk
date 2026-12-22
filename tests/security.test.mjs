@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isLocalOrigin } from "../server/origin.mjs";
@@ -139,6 +140,19 @@ describe("decide endpoint", () => {
     expect(await allowed.json()).toEqual({ type: "vote", vote: "no" });
   });
 
+  it("returns 400 for a malformed URI sequence", async () => {
+    const port = 4192;
+    child = spawn(process.execPath, ["bin/tabletalk.mjs", "--port", String(port)], {
+      stdio: "ignore",
+      env: { ...process.env, OPENAI_API_KEY: "", TABLETALK_API_KEY: "" },
+    });
+    await waitFor(`http://127.0.0.1:${port}/api/status`);
+    const status = await rawStatus(port, "/%E0%A4%A");
+    expect(status).toBe(400);
+    const again = await fetch(`http://127.0.0.1:${port}/api/status`);
+    expect(again.ok).toBe(true);
+  });
+
   it("does not serve a file outside dist", async () => {
     const port = 4189;
     const dist = path.resolve("dist");
@@ -159,6 +173,20 @@ describe("decide endpoint", () => {
     }
   });
 });
+
+function rawStatus(port, requestPath) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: "127.0.0.1", port, path: requestPath, method: "GET" },
+      (res) => {
+        res.resume();
+        res.on("end", () => resolve(res.statusCode));
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+}
 
 async function waitFor(url) {
   for (let i = 0; i < 40; i++) {
