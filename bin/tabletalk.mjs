@@ -83,16 +83,16 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (!fs.existsSync(dist)) {
-    send(res, 503, "Tabletalk is not built yet. Run npm run build, then npm start.");
-    return;
-  }
-
   let relative;
   try {
     relative = decodeURIComponent(url.pathname);
   } catch {
     send(res, 400, "Bad request");
+    return;
+  }
+
+  if (!fs.existsSync(dist)) {
+    send(res, 503, "Tabletalk is not built yet. Run npm run build, then npm start.");
     return;
   }
   const file = resolveStaticPath(dist, relative);
