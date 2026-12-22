@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { decide, llmStatus } from "../server/llm.mjs";
+import { isLocalOrigin } from "../server/origin.mjs";
+import { resolveStaticPath } from "../server/paths.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -56,6 +58,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (url.pathname === "/api/decide" && req.method === "POST") {
+    if (!isLocalOrigin(req.headers.origin)) {
+      send(res, 403, JSON.stringify({ error: "Decision requests must come from the local Tabletalk page." }), {
+        "content-type": "application/json; charset=utf-8",
+      });
+      return;
+    }
     try {
       const raw = await readBody(req);
       const body = raw ? JSON.parse(raw) : {};
@@ -74,10 +82,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  let relative = decodeURIComponent(url.pathname);
-  if (relative === "/") relative = "/index.html";
-  const file = path.normalize(path.join(dist, relative));
-  if (!file.startsWith(dist)) {
+  let relative;
+  try {
+    relative = decodeURIComponent(url.pathname);
+  } catch {
+    send(res, 400, "Bad request");
+    return;
+  }
+  const file = resolveStaticPath(dist, relative);
+  if (!file) {
     send(res, 403, "Forbidden");
     return;
   }
