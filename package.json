@@ -1,0 +1,26 @@
+{
+  "name": "tabletalk",
+  "version": "1.0.0",
+  "description": "A watchable game where agents negotiate, bluff, and form alliances around a lantern.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "tabletalk": "./bin/tabletalk.mjs"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "start": "npm run build && node bin/tabletalk.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
