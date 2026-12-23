@@ -3,15 +3,11 @@ import { personaById } from "../engine/catalog.ts";
 import { seedFrom } from "../engine/rng.ts";
 import type { MatchEvent, MatchLog, PublicPlayer } from "../engine/types.ts";
 import { createModelAgent } from "../agents/model.ts";
+import { loadStatus, offlineStatus, type TableStatus } from "./status.ts";
 
 const root = document.querySelector<HTMLDivElement>("#app");
 if (!root) throw new Error("Missing #app");
 const app: HTMLDivElement = root;
-
-interface Status {
-  llm: boolean;
-  model: string | null;
-}
 
 const state = {
   seed: new URLSearchParams(location.search).get("seed") ?? "42",
@@ -23,7 +19,7 @@ const state = {
   busy: false,
   error: "",
   modelSeat: false,
-  status: { llm: false, model: null } as Status,
+  status: offlineStatus as TableStatus,
 };
 
 function seatPoint(index: number): string {
@@ -281,12 +277,7 @@ async function startMatch(): Promise<void> {
 }
 
 async function boot(): Promise<void> {
-  try {
-    const response = await fetch("/api/status");
-    if (response.ok) state.status = (await response.json()) as Status;
-  } catch {
-    state.status = { llm: false, model: null };
-  }
+  state.status = await loadStatus();
   render();
   if (new URLSearchParams(location.search).has("seed")) {
     void startMatch();
