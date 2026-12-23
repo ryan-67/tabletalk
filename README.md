@@ -1,5 +1,7 @@
 # Tabletalk
 
+**[Watch live demo](https://ryan-67.github.io/tabletalk/?seed=42)**
+
 Tabletalk is a watchable game of negotiation. Five agents sit at a table with hidden commissions, a little ink, and a few wax seals. They talk in public, make offers, form pacts, break them, and vote. You watch the table. When the map is sealed, the commissions open.
 
 It exists so a stranger can see bluff, alliance, and betrayal without joining the game or bringing an API key.
